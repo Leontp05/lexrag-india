@@ -3,20 +3,21 @@ import re
 # NEW: protects footnote lines like "1 1986 4 SCC 753"
 FOOTNOTE = re.compile(r"^\s*\d{1,2}\s+(?:1[89]|20)\d{2}\s")
 
-# NEW: matches "[2023] 10 S.C.R. 1001 : 2023 INSC 600"
 CITATION_HEADER = re.compile(
-    r"(?m)^\[\d{4}\]\s+\d+\s+S\.?C\.?R\.?\s+\d+\s*:\s*\d{4}\s+INSC\s+\d+\s*\n?"
+    r"(?m)^[ \t]*\[\d{4}\][ \t]+(?:\d+[ \t]+)?S\.C\.R\.[ \t]+\d+[ \t]*:[ \t]*\d{4}[ \t]+INSC[ \t]+\d+[ \t]*\n?"
 )
-# NEW: looser header without the INSC part (used only as a fallback)
-CITATION_LOOSE = re.compile(r"(?m)^\[\d{4}\][ \t]+\d+[ \t]+S\.?C\.?R\.?[ \t]+\d+[ \t]*$")
+CITATION_LOOSE = re.compile(
+    r"(?m)^[ \t]*\[\d{4}\][ \t]+(?:\d+[ \t]+)?S\.C\.R\.[ \t]+\d+[ \t]*$\n?"
+)
 
-# NEW: finds the citation, returns (text without it, the citation or None)
 def pull_citation_header(text):
     m = CITATION_HEADER.search(text)
-    if m:                                        # strict match: remove it and keep it
+    if m:
         return CITATION_HEADER.sub("", text), m.group(0).strip()
-    m = CITATION_LOOSE.search(text)              # fallback: keep the text, just record it
-    return text, (m.group(0).strip() if m else None)
+    m = CITATION_LOOSE.search(text)
+    if m:                                           # CHANGED: now also removes the first match
+        return CITATION_LOOSE.sub("", text, count=1), m.group(0).strip()
+    return text, None
 
 def remove_margin_noise(text):
     return re.sub(r"(?m)^[ \t]*(?:[A-H]|\d{1,4})[ \t]*$\n?", "", text)
@@ -52,3 +53,17 @@ def clean(text):
     text = join_hyphenated(text)
     text, removed = remove_repeated_lines(text)
     return tidy_whitespace(text), removed, citation
+
+DELIVERED = re.compile(
+    r"(?i)^(?:the\s+)?(?:following\s+)?judgments?\W*\s+of\s+the\s+court\s+(?:was|were)\s+delivered"
+)
+
+def find_start(lines):
+    """Index of the line where the court's own text begins, or None."""
+    for i, l in enumerate(lines):                       # pass 1: "Judgment of the Court was delivered"
+        if DELIVERED.match(l.strip()):
+            return i
+    for i, l in enumerate(lines):                       # pass 2: a bare ORDER / JUDGMENT heading
+        if l.strip() in ("ORDER", "JUDGMENT", "J U D G M E N T", "O R D E R"):
+            return i
+    return None

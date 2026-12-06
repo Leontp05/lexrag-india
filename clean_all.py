@@ -1,5 +1,5 @@
 import pathlib, re
-from clean import clean
+from clean import clean, find_start
 
 SRC = pathlib.Path("data/processed/text")
 DST = pathlib.Path("data/processed/clean")
@@ -16,7 +16,7 @@ for f in sorted(SRC.glob("*.txt")):
     cleaned, removed, citation = clean(raw)
     (DST / f.name).write_text(cleaned, encoding="utf-8")
 
-    start = next((i for i, l in enumerate(cleaned.splitlines()) if START.search(l)), None)
+    start = find_start(cleaned.splitlines())
     pct = 100 * (len(raw) - len(cleaned)) / max(len(raw), 1)
     first_page = NAME.match(f.stem).group(1)
     pg_ok = bool(citation) and re.search(rf"S\.?C\.?R\.?\s+{first_page}\b", citation) is not None
