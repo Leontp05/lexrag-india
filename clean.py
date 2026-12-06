@@ -1,5 +1,5 @@
 import re
-
+import unicodedata
 # NEW: protects footnote lines like "1 1986 4 SCC 753"
 FOOTNOTE = re.compile(r"^\s*\d{1,2}\s+(?:1[89]|20)\d{2}\s")
 
@@ -48,14 +48,16 @@ def tidy_whitespace(text):
 
 # CHANGED: now returns THREE things (text, removed set, citation)
 def clean(text):
+    text = unicodedata.normalize("NFKC", text)   # NEW: ﬁ -> fi, etc.
     text, citation = pull_citation_header(text)   # NEW: first step
     text = remove_margin_noise(text)
     text = join_hyphenated(text)
-    text, removed = remove_repeated_lines(text)
+    n_pages = max(1, len(text) // 2200)           # rough page count: your files average ~2,200 chars/page
+    text, removed = remove_repeated_lines(text, min_count=max(3, n_pages // 3))
     return tidy_whitespace(text), removed, citation
 
 DELIVERED = re.compile(
-    r"(?i)^(?:the\s+)?(?:following\s+)?judgments?\W*\s+of\s+the\s+court\s+(?:was|were)\s+delivered"
+    r"(?i)^(?:the\s+)?(?:following\s+|two\s+)?(?:judgments?|orders?)\W*\s+of\s+the\s+court\s+(?:was|were)\s+(?:delivered|passed)"
 )
 
 def find_start(lines):
