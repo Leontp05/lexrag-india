@@ -5,7 +5,7 @@ SRC = pathlib.Path("data/processed/text")
 DST = pathlib.Path("data/processed/clean")
 DST.mkdir(parents=True, exist_ok=True)
 
-START = re.compile(r"(?i)was delivered by")
+START = re.compile(r"(?i)judgment of the court was delivered")
 
 report = []
 print(f"{'file':28} {'raw':>7} {'clean':>7} {'%cut':>5}  {'citation':32} start_line")
