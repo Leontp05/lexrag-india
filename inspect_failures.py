@@ -38,3 +38,5 @@ print("---- check 4: raw lines around the first-page header, 2023_10_11_73_EN --
 lines = raw.splitlines()
 for i in range(40, 52):
     print(i, repr(lines[i]))
+print("---- check 5: INSC count in raw 2023_10_11_73_EN ----")
+print(raw.count("INSC"))

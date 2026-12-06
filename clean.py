@@ -7,11 +7,16 @@ FOOTNOTE = re.compile(r"^\s*\d{1,2}\s+(?:1[89]|20)\d{2}\s")
 CITATION_HEADER = re.compile(
     r"(?m)^\[\d{4}\]\s+\d+\s+S\.?C\.?R\.?\s+\d+\s*:\s*\d{4}\s+INSC\s+\d+\s*\n?"
 )
+# NEW: looser header without the INSC part (used only as a fallback)
+CITATION_LOOSE = re.compile(r"(?m)^\[\d{4}\][ \t]+\d+[ \t]+S\.?C\.?R\.?[ \t]+\d+[ \t]*$")
 
 # NEW: finds the citation, returns (text without it, the citation or None)
 def pull_citation_header(text):
     m = CITATION_HEADER.search(text)
-    return CITATION_HEADER.sub("", text), (m.group(0).strip() if m else None)
+    if m:                                        # strict match: remove it and keep it
+        return CITATION_HEADER.sub("", text), m.group(0).strip()
+    m = CITATION_LOOSE.search(text)              # fallback: keep the text, just record it
+    return text, (m.group(0).strip() if m else None)
 
 def remove_margin_noise(text):
     return re.sub(r"(?m)^[ \t]*(?:[A-H]|\d{1,4})[ \t]*$\n?", "", text)
