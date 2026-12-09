@@ -26,3 +26,4 @@
 - `clean.py` now glues a standalone fi/fl/ffi/ffl piece to the lowercase word after it: 11,001 joins.
 - Known leftovers: about 6 broken one-off words (fictio, figu, firefi, filinga, fienda); 3 `fi\n  davit` cases whose cause I could not explain, with no `fidavit` in the cleaned corpus. A bare `ff` is not repaired on purpose.
 - The scanned file `2023_6_992_1045_EN` still has almost no text (needs OCR).
+- The scanned file `2023_6_992_1045_EN` (54 pages) yields only 10 chunks / 3,282 words; it needs OCR.
