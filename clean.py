@@ -46,9 +46,15 @@ def tidy_whitespace(text):
     text = re.sub(r"[ \t]+\n", "\n", text)
     return re.sub(r"\n{3,}", "\n\n", text).strip()
 
+LIG_SPLIT = re.compile(r"(?<![A-Za-z])(ffi|ffl|fi|fl)[ \t]*\n\s*(?=[a-z])")   # NEW
+
+def repair_ligature_splits(text):                                             # NEW
+    """'to fi\\n nd' -> 'to find': glue a stray ligature piece to the word after it."""
+    return LIG_SPLIT.sub(r"\1", text)
 # CHANGED: now returns THREE things (text, removed set, citation)
 def clean(text):
-    text = unicodedata.normalize("NFKC", text)   # NEW: ﬁ -> fi, etc.
+    text = unicodedata.normalize("NFKC", text)
+    text = repair_ligature_splits(text)       # NEW  (use the variable name your function uses)   # NEW: ﬁ -> fi, etc.
     text, citation = pull_citation_header(text)   # NEW: first step
     text = remove_margin_noise(text)
     text = join_hyphenated(text)

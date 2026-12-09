@@ -22,8 +22,8 @@ Progress
 [x] PDF to text (PyMuPDF), with logging of failures and scan-like files
 [x] Cleaning: running headers, margin letters, page numbers, hyphenation, PDF ligatures (NFKC)
 [x] Extraction of each judgment's reporter citation, checked against the page range in its file name
-[ ] Metadata table (case title, date, bench)
-[ ] Section-aware chunking
+[x] Metadata table (case title, date, bench)
+[x] Section-aware chunking
 [ ] Citation parser and citation graph
 [ ] BM25 baseline and evaluation set
 [ ] Dense retrieval, fusion, reranker
